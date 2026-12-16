@@ -2,7 +2,7 @@ Package: ecquadXiping
 Title: Extra Credit: Quadratic Regression from Hand-Plotted Data
 Version: 0.1.0
 Authors@R: person("Xiping", "Zhang", 
-    email = "YOUR_HARVARD_EMAIL", 
+    email = "xiping.zhang@hsph.harvard.edu", 
     role = c("aut", "cre"))
 Description: Analysis of simulated and hand-plotted quadratic 
     regression data for the BST 260 extra credit project.
