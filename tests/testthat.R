@@ -1,1 +1,4 @@
-library(testthat); library(ecquad); test_check("ecquad")
+library(testthat)
+library(ecquadXiping)
+
+test_check("ecquadXiping")
