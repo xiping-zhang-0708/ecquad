@@ -40,13 +40,11 @@ knitr::kable(dat[, c("x", "y1")])   # the 30 (x, y) pairs to plot by hand
 ## 3. Data entry
 
 ```{r import}
-## Option A: typed by hand from your paper
-## paper <- read.csv(system.file("extdata", "typed.csv", package = "ecquadXiping"))
+paper <- read.csv(system.file("extdata", "ai.csv",
+                             package = "ecquadXiping"))
+```
 
-## Option B: transcribed by an AI from your photo
-## ai <- read.csv(system.file("extdata", "ai.csv", package = "ecquadXiping"))
-
-paper <- data.frame(x = dat$x, y = dat$y1) # placeholder
+```{r compare}
 compare_datasets(data.frame(x = dat$x, y = dat$y1), paper)
 ```
 
