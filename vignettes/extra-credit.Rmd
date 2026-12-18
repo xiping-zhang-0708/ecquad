@@ -53,22 +53,112 @@ compare_datasets(data.frame(x = dat$x, y = dat$y1), paper)
 ```{r fit}
 res <- fit_quad(transform(paper, y1 = y), "y1", beta)
 knitr::kable(res$table, digits = 3)
-res$sigma_hat
+```
+
+```{r}
+c(Assigned = sigma, Estimated = res$sigma_hat)
+```
+
+### Verification of Standard Errors
+
+```{r}
+X <- model.matrix(res$fit)
+dim(X)
+crossprod(X)
+```
+
+```{r}
+solve(crossprod(X))
+```
+
+```{r}
+V <- res$sigma_hat^2 * solve(crossprod(X))
+V
+```
+
+```{r}
+sqrt(diag(V))
+res$table$se
 ```
 
 ## 5. Overlay
 
-```{r overlay}
+```{r}
 plot_overlay(transform(paper, y1 = y), res$fit, beta)
-curve_table(res$fit, seq(-7, 7, by = 1))   # draw these points on your paper
+```
+
+```{r}
+curve_table(res$fit, seq(-7, 7, by = 1))
+```
+
+### Hand-Plotted Quadratic Curves
+
+```{r, echo=FALSE, out.width="75%"}
+knitr::include_graphics(
+  system.file("extdata", "paper.jpg", package = "ecquadXiping"),
+  rel_path = FALSE
+)
+```
+
+### Residual Plot
+
+```{r}
+plot(res$fit, which = 1)
 ```
 
 ## 6. Do the standard errors mean what we say?
 
-```{r mc, cache = TRUE}
-knitr::kable(mc_check(beta, x, sigma, nrep = 1000), digits = 3)
+```{r mc}
+knitr::kable(mc_check(beta, x, sigma, nrep = 1000, seed = seed),
+             digits = 3)
+```
+
+### Comparison with Unrounded Data
+
+```{r}
+res_exact <- fit_quad(dat, "y", beta)
+knitr::kable(res_exact$table, digits = 2)
+```
+
+```{r}
+res_rounded <- fit_quad(dat, "y1", beta)
+knitr::kable(res_rounded$table, digits = 2)
+```
+
+```{r}
+knitr::kable(res$table, digits = 2)
+```
+
+Based on the results, the estimated intercept increased from $6.96$ to $6.97$ after rounding and further increased to $6.98$ after hand plotting and transcription. The standard error of the intercept also changed from $0.59$ to $0.58$ after the hand plotting and transcription process. However, the estimates and standard errors of the other two coefficients remained unchanged when rounded to two decimal places.
+
+### Rounding Error
+
+```{r}
+sqrt(mean((dat$y1 - dat$y)^2))
+```
+
+### Correlation between Coefficient Estimates
+
+```{r}
+cov2cor(vcov(res$fit))
 ```
 
 ## 7. Reflection
 
-Write 150-300 words (see the assignment).
+From my perspective, the results of the quadratic regression were consistent with my expectations. All three $95\%$ confidence intervals covered their corresponding true coefficients. However, I would not expect this to happen every time. Based on the Monte Carlo simulation with $1000$ repetitions, the coverage rates were $94.2\%$, $94.8\%$, and $93.8\%$, respectively, which were reasonably close to the theoretical coverage rate of $95\%$.
+
+Furthermore, when comparing the hand-plotted data with the original rounded data, I found that only $3$ out of $30$ observations were different. The maximum absolute difference was $0.1$, and the RMSE was approximately $0.0316$. The RMSE from rounding alone was approximately $0.0310$, which was close to the theoretical value of $0.0289$. The combined hand plotting and AI transcription process produced a slightly larger RMSE of $0.0316$. However, I could not completely distinguish the error introduced by hand plotting from that introduced by AI transcription. Overall, these errors had a relatively small impact on the regression results.
+
+Another interesting finding was the negative correlation of approximately $-0.7442$ between the intercept and the quadratic coefficient. Since the squared values of $x$ are nonnegative, an increase in the quadratic coefficient can be partially compensated for by a decrease in the intercept.
+
+Regarding the AI transcription, $27$ observations agreed with the original rounded values. I could independently check the coordinates by carefully counting the grid lines on my paper. However, since the AI had previously seen my simulated data, its transcription was not a completely blind assessment.
+
+## 8. AI Use
+
+**Model used:** ChatGPT (GPT-6.2).
+
+**Prompt used:** I uploaded a photo of my hand-plotted graph following a discussion of the $30$ x-values, the scale of the graph paper, and the task of reading the plotted coordinates. The photograph was my direct input for the transcription step.
+
+Throughout this assignment, I used ChatGPT as an assistant to help me understand the statistical concepts, develop and debug my R code, transcribe the hand-plotted data, and organize my interpretation and reflection.
+
+I completed the hand plotting myself, worked through the R code with AI assistance, ran the code in RStudio, examined the statistical outputs, and incorporated the results into my vignette. AI also assisted me in drafting and refining the written explanations based on these results.
